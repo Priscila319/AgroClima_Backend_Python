@@ -1,0 +1,43 @@
+name: Deploy (Render)
+
+# Deploy automático na Render a partir da branch principal, SOMENTE com o CI verde.
+#
+# Dois mecanismos possíveis (escolha UM):
+#   A) Padrão do Blueprint render.yaml: autoDeploy: true — o Render monitora a branch
+#      main e dispara o deploy a cada push. Não depende deste workflow.
+#   B) Deploy "gated" pelo CI (este workflow): o deploy só é acionado se a execução do
+#      workflow CI na main terminar com sucesso. Para usar este mecanismo, desligue o
+#      Auto-Deploy no painel do Render e crie o segredo RENDER_DEPLOY_HOOK_URL
+#      (Render → serviço → Settings → Deploy Hook) em:
+#      GitHub → Settings → Secrets and variables → Actions → New repository secret.
+#
+# Se RENDER_DEPLOY_HOOK_URL não estiver configurado, este workflow termina em verde sem
+# fazer nada (o mecanismo A continua valendo). O histórico do pipeline nunca é apagado.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Só prossiga se o CI passou na main (ou em disparo manual).
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Acionar deploy hook do Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL não configurado."
+            echo "Nada a fazer: o Auto-Deploy do Render (autoDeploy no render.yaml) cuida do deploy."
+            echo "Para deploy gated pelo CI, configure o segredo conforme o cabeçalho deste arquivo."
+            exit 0
+          fi
+          echo "Acionando deploy no Render..."
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          echo
+          echo "Deploy acionado. Acompanhe em Render → agroclima-backend-python → Events/Logs."

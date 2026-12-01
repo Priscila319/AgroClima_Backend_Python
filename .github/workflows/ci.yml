@@ -1,8 +1,9 @@
 name: CI
 
+# Roda a cada push (qualquer branch) e em todo Pull Request.
+# A branch principal é a que vai para produção: merge só com CI verde.
 on:
   push:
-    branches: [main]
   pull_request:
 
 jobs:

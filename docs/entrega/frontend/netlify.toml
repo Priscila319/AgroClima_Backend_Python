@@ -1,0 +1,23 @@
+# Netlify — copie para a RAIZ do repositório AgroClima_frontend como `netlify.toml`.
+# Netlify → Add new site → Import an existing project → repo frontend (branch main).
+# O Netlify constrói o site estático e publica na CDN a cada push na main (deploy automático).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Em produção o SPA chama as APIs do Render DIRETAMENTE (mesma origem não existe aqui).
+  # O CORS das duas APIs precisa liberar https://agroclimacloud.netlify.app.
+  VITE_API_JAVA_BASE = "https://agroclima-backend-java-1.onrender.com"
+  VITE_API_PYTHON_BASE = "https://agroclima-backend-python.onrender.com"
+
+# Cabeçalhos de segurança para o site estático
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

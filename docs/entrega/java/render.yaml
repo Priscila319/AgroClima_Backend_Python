@@ -1,0 +1,59 @@
+# Infraestrutura como código — API Java (AgroClima)
+# Copie este arquivo para a RAIZ do repositório AgroClima_backend_Java como `render.yaml`.
+# Render → New → Blueprint → repositório Java → ele aplica este arquivo.
+#
+# IMPORTANTE sobre o seed: application.yml tem app.seed.climate.enabled=true por padrão,
+# o que insere 26.280 leituras FICTÍCIAS (1095 dias x 24h) ao subir. Em produção use
+# SEED_CLIMATE_ENABLED=false. Se o serviço já subiu em produção com o padrão, remova com:
+#   DELETE FROM climate_reading WHERE entry_id BETWEEN 9000001 AND 9000001 + 26279;
+
+services:
+  - type: web
+    name: agroclima-backend-java-1
+    runtime: docker
+    plan: free                # Para a avaliação: free hiberna após 15 min; Starter (US$ 7) evita cold start.
+    branch: main              # Branch principal = produção.
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true          # Deploy automático a cada push na main.
+    # NÃO fixe PORT: o Render injeta a porta; o Spring lê ${PORT:8080}.
+    envVars:
+      - key: SERVER_ADDRESS
+        value: 0.0.0.0        # No Render o serviço precisa escutar em 0.0.0.0 (no local é 127.0.0.1).
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: validate       # Flyway cria o schema; o Hibernate apenas valida. Nunca "update" em produção.
+      - key: DATABASE_POOL_SIZE
+        value: "12"
+      - key: DATABASE_SSL_MODE
+        value: REQUIRED       # TLS na conexão com o MySQL do Railway.
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: SEED_CLIMATE_ENABLED
+        value: "false"        # Desliga o seed de 26.280 leituras fictícias.
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://agroclimacloud.netlify.app
+      - key: THINGSPEAK_ENABLED
+        value: "true"
+      - key: THINGSPEAK_CHANNEL_ID
+        value: "3499301"
+      - key: THINGSPEAK_POLL_INTERVAL_SECONDS
+        value: "300"
+      - key: INITIAL_ADMIN_EMAIL
+        value: admin@agroclima.com
+      # --- Segredos: preenchidos no painel do Render (sync: false), nunca no código ---
+      - key: DATABASE_URL            # jdbc:mysql://<host-railway>:<porta>/<database>?sslMode=REQUIRED...
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: JWT_SECRET              # >= 32 bytes aleatórios
+        sync: false
+      - key: INTERNAL_API_KEY        # MESMO valor do serviço Python; >= 32 bytes
+        sync: false
+      - key: FIELD_ENCRYPTION_KEY    # Base64 de 32 bytes (openssl rand -base64 32)
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD  # senha forte do primeiro Administrador
+        sync: false
+      - key: THINGSPEAK_READ_API_KEY
+        sync: false

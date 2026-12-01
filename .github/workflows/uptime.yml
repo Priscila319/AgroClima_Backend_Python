@@ -1,0 +1,35 @@
+name: Monitoramento (uptime)
+
+# Verificação de saúde agendada: funciona como ALERTA externo ao provedor.
+# Se qualquer serviço não responder 200, a execução falha e o GitHub notifica os
+# watchers do repositório (quem recebe e-mail de falha do GitHub Actions).
+#
+# Verificamos apenas o liveness (/health) para evitar falsos positivos dos planos
+# gratuitos (o /ready e o /actuator/health retornam 503 se uma dependência estiver
+# em cold start; use-os para diagnóstico manual — ver README, seção "Deploy na nuvem").
+#
+# Dica: para um alerta por e-mail/Telegram/Discord sem depender do GitHub, crie um
+# monitor gratuito no UptimeRobot (https://uptimerobot.com) apontando para
+# https://agroclima-backend-python.onrender.com/health — ver docs/entrega/.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # a cada 30 minutos (além de reduzir o "spin down" do plano free)
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar frontend (Netlify)
+        run: |-
+          curl -fsS -m 60 -o /dev/null -w 'frontend HTTP %{http_code}\n' https://agroclimacloud.netlify.app
+
+      - name: Verificar API Python (/health)
+        run: |-
+          curl -fsS -m 90 -o /dev/null -w 'python /health HTTP %{http_code}\n' https://agroclima-backend-python.onrender.com/health
+
+      - name: Verificar API Java (/actuator/health)
+        run: |-
+          curl -fsS -m 90 -o /dev/null -w 'java /actuator/health HTTP %{http_code}\n' https://agroclima-backend-java-1.onrender.com/actuator/health

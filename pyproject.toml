@@ -8,6 +8,10 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501", "E702"]
+# Scripts utilitários de documentação (diagrama e relatório): strings longas de texto
+# e imports fora do topo por organização do arquivo; os demais checks (F, B, UP, I) ficam ativos.
+"docs/render_diagrama.py" = ["E501", "E402"]
+"docs/relatorio/gerar_relatorio.py" = ["E501", "E402"]
 
 [tool.ruff.lint.flake8-bugbear]
 # Query/Depends/Header em defaults de parâmetro são o padrão do FastAPI, não um bug.
