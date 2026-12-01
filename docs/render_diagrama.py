@@ -6,9 +6,9 @@ Requer: matplotlib (pip install matplotlib).
 """
 from __future__ import annotations
 
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 from matplotlib.lines import Line2D
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+import matplotlib.pyplot as plt
 
 DARK = "#1e293b"
 WHITE_BBOX = dict(boxstyle="round,pad=0.22", fc="white", ec="none", alpha=0.9)

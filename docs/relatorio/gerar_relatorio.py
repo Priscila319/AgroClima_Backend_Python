@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """Gera relatorio-nuvem-agroclima.pdf (ABNT NBR 14724).
 
 Uso: python3 docs/relatorio/gerar_relatorio.py
@@ -13,8 +12,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
+from reportlab.pdfbase.ttfonts import TTFont
 
 _MPL_FONTS = "/usr/local/lib/python3.11/dist-packages/matplotlib/mpl-data/fonts/ttf"
 pdfmetrics.registerFont(TTFont("Serif", f"{_MPL_FONTS}/DejaVuSerif.ttf"))
@@ -26,7 +25,6 @@ from reportlab.platypus import (
     BaseDocTemplate,
     Frame,
     Image,
-    KeepTogether,
     NextPageTemplate,
     PageBreak,
     PageTemplate,
@@ -246,6 +244,7 @@ story.append(P(
     "A API Java faz <i>polling</i> do canal da ThingSpeak a cada 5 minutos e persiste as leituras no MySQL. Toda a comunicação entre os componentes usa TLS; os certificados são gerenciados pelos provedores.",
 ))
 from pathlib import Path
+
 DIAGRAM = Path(__file__).resolve().parents[2] / "docs" / "diagrama-arquitetura-nuvem.png"
 story.append(Image(str(DIAGRAM), width=16 * cm, height=8.93 * cm))
 story.append(P("Figura 1 — Arquitetura na nuvem do AgroClima (fluxos de usuário, serviço e deploy)", style_caption))
