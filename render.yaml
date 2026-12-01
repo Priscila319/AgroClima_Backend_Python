@@ -1,0 +1,48 @@
+# Infraestrutura como código — AgroClima Backend Python (API analítica FastAPI)
+# Render Blueprint: https://render.com/docs/blueprint-spec
+#
+# Como usar:
+#   1. No painel do Render, crie/sincronize um Blueprint apontando para o repositório
+#      Priscila319/AgroClima_Backend_Python (branch main).
+#   2. O Render pedirá o valor de INTERNAL_API_KEY (marcado com sync: false).
+#      Use exatamente o mesmo valor configurado na API Java e no GitHub Actions.
+#   3. O deploy acontece automaticamente a cada push na branch main (autoDeploy: true).
+#
+# Desenvolvimento local NÃO usa este arquivo: copie .env.example para .env e ajuste.
+
+services:
+  - type: web
+    name: agroclima-backend-python
+    runtime: docker
+    plan: free                # Veja custo zero no README. Para produção estável: starter (US$ 7/mês) e sem "spin down".
+    branch: main              # A branch principal é a que vai para produção.
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health  # O Render reinicia a instância se esta rota não responder.
+    autoDeploy: true          # Deploy automático a partir da branch principal (sem upload manual).
+    numInstances: 1
+    envVars:
+      # --- Ambiente (desenvolvimento x produção) ---
+      - key: APP_ENV
+        value: production     # Em produção, CORS_ALLOWED_ORIGINS é obrigatório e origens locais são recusadas.
+      # --- Integrações (não secretas) ---
+      - key: JAVA_API_URL
+        value: https://agroclima-backend-java-1.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://agroclimacloud.netlify.app   # Frontend publicado na Netlify (origem exata, sem curinga).
+      - key: CLIMATE_UTC_OFFSET_HOURS
+        value: "-3"
+      - key: VINEYARD_LATITUDE
+        value: "-9.4"
+      - key: CROP_COEFFICIENT
+        value: "0.8"
+      - key: MODEL_STORAGE_DIR
+        value: models_store   # ATENÇÃO: disco efêmero no plano free. Para persistir modelos, use disco pago (bloco abaixo).
+      # --- Segredos: NUNCA preencher aqui; o Render pedirá o valor no Blueprint ---
+      - key: INTERNAL_API_KEY
+        sync: false           # Mesma chave configurada na API Java. Mínimo de 32 caracteres.
+    # Disco persistente (planos pagos) para o MODEL_STORAGE_DIR sobreviver a redeploys:
+    # disk:
+    #   name: agroclima-models
+    #   mountPath: /var/data/models_store
+    #   sizeGB: 1
+    # (e MODEL_STORAGE_DIR=/var/data/models_store)
